@@ -12,12 +12,12 @@ const Committees = () => {
 
   return (
     <div className="container section-py">
-      <h1 className="animate-fade-in stagger-1" style={{ fontSize: '4rem', marginBottom: '1.5rem', textAlign: 'center', letterSpacing: '-0.04em' }}>Komiteler</h1>
-      <p className="animate-fade-in stagger-2" style={{ fontSize: '1.25rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: '4rem', maxWidth: '600px', margin: '0 auto 4rem auto' }}>
+      <h1 className="page-title animate-fade-in stagger-1">Komiteler</h1>
+      <p className="page-subtitle animate-fade-in stagger-2">
         TAKUF'27 kapsamında küresel ve ulusal meseleleri ele alacak, geleceğin liderlerine tartışma ortamı sunacak olan çalışma komitelerimiz.
       </p>
       
-      <div className="animate-fade-in stagger-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2.5rem' }}>
+      <div className="animate-fade-in stagger-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2.5rem' }}>
         {committees.map((com) => (
           <div key={com.id} className="glass-panel glass-panel-hover" style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column' }}>
             <div style={{ marginBottom: '1.5rem', display: 'inline-flex', padding: '1rem', backgroundColor: 'var(--ted-red-light)', borderRadius: 'var(--radius-lg)', width: 'fit-content' }}>

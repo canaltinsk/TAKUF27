@@ -14,12 +14,12 @@ const Team = () => {
 
   return (
     <div className="container section-py">
-      <h1 className="animate-fade-in stagger-1" style={{ fontSize: '4rem', marginBottom: '1.5rem', textAlign: 'center', letterSpacing: '-0.04em' }}>Ekibimiz</h1>
-      <p className="animate-fade-in stagger-2" style={{ fontSize: '1.25rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: '4rem', maxWidth: '600px', margin: '0 auto 4rem auto' }}>
+      <h1 className="page-title animate-fade-in stagger-1">Ekibimiz</h1>
+      <p className="page-subtitle animate-fade-in stagger-2">
         Aylarca süren hazırlık sürecinin arkasındaki vizyoner isimler. TAKUF'27 organizasyonunu hayata geçiren Yürütme Kurulu ve Organizasyon Ekibi ile tanışın.
       </p>
       
-      <div className="animate-fade-in stagger-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '3rem' }}>
+      <div className="animate-fade-in stagger-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '3rem' }}>
         {teamMembers.map((member) => (
           <div key={member.id} className="glass-panel glass-panel-hover" style={{ padding: '2.5rem 1.5rem', textAlign: 'center', transition: 'all 0.3s ease' }}>
             <div style={{ 

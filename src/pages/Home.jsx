@@ -32,7 +32,7 @@ const Home = () => {
             }} 
           />
           
-          <h1 className="hero-subtitle animate-fade-in stagger-2" style={{ color: 'var(--white)', fontWeight: '800', textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
+          <h1 className="hero-title animate-fade-in stagger-2" style={{ color: 'var(--white)', textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
             TED Atakent Koleji <br /> III. Ulusal Forumu
           </h1>
           
@@ -66,7 +66,7 @@ const Home = () => {
       <section className="section-py" style={{ backgroundColor: 'var(--white)', position: 'relative', zIndex: 10 }}>
         <div className="container">
           <div className="text-center" style={{ maxWidth: '800px', margin: '0 auto', marginBottom: '4rem' }}>
-            <h2 style={{ fontSize: '2.5rem', marginBottom: '1.5rem', color: 'var(--ted-navy)' }}>Fikirlerin Buluştuğu Nokta</h2>
+            <h2 style={{ fontSize: 'clamp(1.75rem, 5vw, 2.5rem)', marginBottom: '1.5rem', color: 'var(--ted-navy)' }}>Fikirlerin Buluştuğu Nokta</h2>
             <p style={{ fontSize: '1.25rem', color: 'var(--text-muted)', lineHeight: '1.8' }}>
               Türkiye'nin dört bir yanından gelen vizyoner lise öğrencilerinin küresel sorunlara yenilikçi çözümler aradığı prestijli bir platform. TAKUF'27, akademik derinliği ve sosyal etkileşimi bir araya getiriyor.
             </p>

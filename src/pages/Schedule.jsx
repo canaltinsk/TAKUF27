@@ -12,29 +12,29 @@ const Schedule = () => {
 
   return (
     <div className="container section-py">
-      <h1 className="animate-fade-in stagger-1" style={{ fontSize: '4rem', marginBottom: '1.5rem', textAlign: 'center', letterSpacing: '-0.04em' }}>Etkinlik Takvimi</h1>
-      <p className="animate-fade-in stagger-2" style={{ fontSize: '1.25rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: '4rem', maxWidth: '600px', margin: '0 auto' }}>
+      <h1 className="page-title animate-fade-in stagger-1">Etkinlik Takvimi</h1>
+      <p className="page-subtitle animate-fade-in stagger-2">
         Üç gün sürecek olan forumumuzun detaylı programı. (Şu an 1. Gün programı listelenmektedir).
       </p>
       
-      <div className="glass-panel animate-fade-in stagger-3" style={{ padding: '3rem', maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
+      <div className="glass-panel animate-fade-in stagger-3" style={{ padding: 'clamp(1.5rem, 5vw, 3rem)', maxWidth: '800px', margin: '0 auto' }}>
         
-        {/* Vertical Line */}
-        <div style={{ position: 'absolute', left: '48px', top: '4rem', bottom: '4rem', width: '2px', backgroundColor: 'var(--ted-navy-light)' }}></div>
-
-        <h3 style={{ color: 'var(--ted-navy)', fontSize: '1.75rem', marginBottom: '3rem', paddingLeft: '1.5rem' }}>1. Gün (15 Mayıs 2027)</h3>
+        <h3 style={{ color: 'var(--ted-navy)', fontSize: '1.75rem', marginBottom: '3rem', textAlign: 'center' }}>1. Gün (15 Mayıs 2027)</h3>
         
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem', position: 'relative' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
           {scheduleData.map((item, index) => (
-            <div key={index} style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
+            <div key={index} style={{ display: 'flex', gap: 'clamp(1rem, 4vw, 2rem)', alignItems: 'flex-start' }}>
               
-              {/* Icon / Time */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 2 }}>
+              {/* Icon & Vertical Line */}
+              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                {index !== scheduleData.length - 1 && (
+                  <div style={{ position: 'absolute', top: '48px', bottom: '-3rem', width: '2px', backgroundColor: 'var(--ted-navy-light)', zIndex: 1 }}></div>
+                )}
                 <div style={{ 
                   width: '48px', height: '48px', borderRadius: '50%', 
                   backgroundColor: 'var(--ted-red)', color: 'white', 
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: 'var(--shadow-glow-red)'
+                  boxShadow: 'var(--shadow-glow-red)', zIndex: 2
                 }}>
                   {item.icon}
                 </div>

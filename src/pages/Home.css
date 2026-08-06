@@ -4,13 +4,12 @@
 }
 
 .hero-title {
-  font-size: 8rem;
+  font-size: 5rem;
   font-weight: 800;
-  line-height: 1;
-  background: linear-gradient(135deg, var(--ted-navy) 20%, var(--ted-red) 80%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 1rem;
+  line-height: 1.1;
+  color: var(--white);
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  margin-bottom: 1.5rem;
   letter-spacing: -2px;
 }
 
@@ -22,7 +21,7 @@
 
 @media (max-width: 768px) {
   .hero-title {
-    font-size: 5rem;
+    font-size: 3rem;
   }
   .hero-subtitle {
     font-size: 1.5rem;

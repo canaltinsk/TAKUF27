@@ -26,6 +26,17 @@ const Navbar = () => {
     }
   }, [isOpen]);
 
+  // Close mobile menu if window is resized to desktop view
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 768 && isOpen) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isOpen]);
+
   const navLinks = [
     { name: 'Ana Sayfa', path: '/' },
     { name: 'Hakkımızda', path: '/hakkimizda' },
@@ -38,7 +49,7 @@ const Navbar = () => {
     <>
       <header className="navbar-wrapper">
         <div className="glass-panel navbar-container">
-          <Link to="/" className="navbar-logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Link to="/" className="navbar-logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', whiteSpace: 'nowrap' }}>
             <img src={logo} alt="TAKUF'27 Logo" style={{ height: '40px', width: '40px', borderRadius: '50%', objectFit: 'cover' }} />
             TAKUF'27
           </Link>
