@@ -1,5 +1,6 @@
 import { Mail, MapPin } from 'lucide-react';
-import logo from '../assets/logo.jpg';
+import { Link } from 'react-router-dom';
+import logo from '../assets/logo.png';
 
 const Footer = () => {
   return (
@@ -12,21 +13,21 @@ const Footer = () => {
               <img src={logo} alt="TAKUF'27" style={{ height: '32px', width: '32px', borderRadius: '50%', objectFit: 'cover' }} />
               TAKUF'27
             </h3>
-            <p style={{ color: 'var(--ted-navy-light)', opacity: 0.8 }}>
-              TED Atakent Koleji 3. Ulusal Forumu. Fikirlerin buluştuğu, geleceğin şekillendiği platform.
+            <p style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
+              TED Atakent Koleji III. Ulusal Forumu. Fikirlerin buluştuğu, geleceğin şekillendiği platform.
             </p>
           </div>
 
           <div>
             <h4 style={{ color: 'var(--white)', marginBottom: '1rem' }}>İletişim</h4>
             <div className="flex flex-col gap-4">
-              <a href="mailto:info@takuf.org" className="flex items-center gap-2" style={{ color: 'var(--ted-navy-light)' }}>
+              <a href="mailto:info@takuf.org" className="flex items-center gap-2" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
                 <Mail size={18} /> info@takuf.org
               </a>
-              <a href="https://instagram.com/takuf" target="_blank" rel="noreferrer" className="flex items-center gap-2" style={{ color: 'var(--ted-navy-light)' }}>
+              <a href="https://instagram.com/takuf" target="_blank" rel="noreferrer" className="flex items-center gap-2" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
                 @takuf (Instagram)
               </a>
-              <div className="flex items-center gap-2" style={{ color: 'var(--ted-navy-light)' }}>
+              <div className="flex items-center gap-2" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
                 <MapPin size={18} style={{ flexShrink: 0 }}/> TED Atakent Koleji, İstanbul
               </div>
             </div>
@@ -35,15 +36,15 @@ const Footer = () => {
           <div>
             <h4 style={{ color: 'var(--white)', marginBottom: '1rem' }}>Hızlı Bağlantılar</h4>
             <div className="flex flex-col gap-2">
-              <a href="/hakkimizda" style={{ color: 'var(--ted-navy-light)' }}>Hakkımızda</a>
-              <a href="/komiteler" style={{ color: 'var(--ted-navy-light)' }}>Komiteler</a>
-              <a href="/basvurular" style={{ color: 'var(--ted-navy-light)' }}>Başvurular</a>
+              <Link to="/hakkimizda" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>Hakkımızda</Link>
+              <Link to="/komiteler" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>Komiteler</Link>
+              <Link to="/basvurular" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>Başvurular</Link>
             </div>
           </div>
 
         </div>
         
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '2rem', textAlign: 'center', color: 'var(--ted-navy-light)', fontSize: '0.875rem' }}>
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '2rem', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)', fontSize: '0.875rem' }}>
           © {new Date().getFullYear()} TAKUF. Tüm hakları saklıdır.
         </div>
       </div>
