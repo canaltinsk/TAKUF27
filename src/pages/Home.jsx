@@ -1,12 +1,22 @@
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
 import logo from '../assets/logo.png';
+import bgImage from '../assets/ekipfoto.jpeg';
+import Announcements from '../components/Announcements';
 import './Home.css';
 
 const Home = () => {
   return (
     <div className="home-page">
-      <section className="hero-section">
+      <section 
+        className="hero-section" 
+        style={{ 
+          backgroundImage: `linear-gradient(rgba(0, 32, 91, 0.75), rgba(0, 32, 91, 0.85)), url(${bgImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed'
+        }}
+      >
         <div className="container text-center flex flex-col items-center justify-center" style={{ minHeight: '85vh', padding: '4rem 1.5rem' }}>
           
           <img 
@@ -22,7 +32,7 @@ const Home = () => {
             }} 
           />
           
-          <h1 className="hero-subtitle animate-fade-in stagger-2" style={{ color: 'var(--ted-navy)', fontWeight: '800' }}>
+          <h1 className="hero-subtitle animate-fade-in stagger-2" style={{ color: 'var(--white)', fontWeight: '800', textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
             TED Atakent Koleji <br /> III. Ulusal Forumu
           </h1>
           
@@ -48,6 +58,9 @@ const Home = () => {
 
         </div>
       </section>
+
+      {/* Announcements Section */}
+      <Announcements />
 
       {/* Overview Section */}
       <section className="section-py" style={{ backgroundColor: 'var(--white)', position: 'relative', zIndex: 10 }}>

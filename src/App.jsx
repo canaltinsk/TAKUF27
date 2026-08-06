@@ -7,6 +7,8 @@ import Committees from './pages/Committees';
 import Applications from './pages/Applications';
 import Schedule from './pages/Schedule';
 import Team from './pages/Team';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
             <Route path="/basvurular" element={<Applications />} />
             <Route path="/takvim" element={<Schedule />} />
             <Route path="/ekibimiz" element={<Team />} />
+            <Route path="/takuf-yonetim" element={<AdminLogin />} />
+            <Route path="/takuf-yonetim/dashboard" element={<AdminDashboard />} />
           </Routes>
         </main>
         <Footer />
