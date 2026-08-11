@@ -1,12 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useTheme } from '../ThemeContext';
 import logo from '../assets/logo.png';
 import './Navbar.css';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -43,6 +45,8 @@ const Navbar = () => {
     { name: 'Komiteler', path: '/komiteler' },
     { name: 'Takvim', path: '/takvim' },
     { name: 'Ekibimiz', path: '/ekibimiz' },
+    { name: 'Galeri', path: '/galeri' },
+    { name: 'İletişim', path: '/iletisim' },
   ];
 
   return (
@@ -68,6 +72,14 @@ const Navbar = () => {
           </nav>
 
           <div className="navbar-actions">
+            <button 
+              onClick={toggleTheme} 
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--ted-navy-light)', transition: 'all 0.3s ease' }}
+              aria-label="Temayı Değiştir"
+            >
+              {theme === 'dark' ? <Sun size={20} color="var(--ted-navy)" /> : <Moon size={20} color="var(--ted-navy)" />}
+            </button>
+
             <Link to="/basvurular" className="btn btn-primary desktop-btn">
               Hemen Başvur
             </Link>
