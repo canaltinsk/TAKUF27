@@ -1,29 +1,40 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { ThemeContext } from './useTheme';
 
-const ThemeContext = createContext();
-
-export const ThemeProvider = ({ children }) => {
-  // Local storage'dan temayı oku, yoksa 'light' yap
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem('takuf_theme');
-    return savedTheme ? savedTheme : 'light';
-  });
-
-  // Tema değiştiğinde HTML <html> etiketine [data-theme] ekle ve kaydet
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('takuf_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
-  };
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+const readInitialTheme = () => {
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+  }
+  try {
+    const saved = localStorage.getItem('takuf_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
 };
 
-export const useTheme = () => useContext(ThemeContext);
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState(readInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('takuf_theme', theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+};

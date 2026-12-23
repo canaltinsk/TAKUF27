@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && (request.auth.token.admin == true
+            || request.auth.uid in ['M72Bbd38abdQ3KRWNGx1R6ACwEc2']);
+    }
+
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    match /announcements/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && data().keys().hasOnly(['title', 'content', 'createdAt'])
+        && data().keys().hasAll(['title', 'content', 'createdAt'])
+        && str(data().title, 1, 200)
+        && str(data().content, 1, 5000)
+        && data().createdAt == request.time;
+      allow update: if isAdmin()
+        && data().keys().hasOnly(['title', 'content', 'createdAt'])
+        && str(data().title, 1, 200)
+        && str(data().content, 1, 5000)
+        && data().createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && data().keys().hasOnly(['url', 'description', 'storagePath', 'createdAt'])
+        && data().keys().hasAll(['url', 'createdAt'])
+        && data().url is string
+        && data().url.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/takuf-27\\.firebasestorage\\.app/o/gallery%2F.*')
+        && (!('description' in data()) || str(data().description, 0, 500))
+        && (!('storagePath' in data()) || (str(data().storagePath, 1, 300) && data().storagePath.matches('^gallery/.*')))
+        && data().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{id} {
+      allow create: if data().keys().hasOnly(['name', 'email', 'message', 'createdAt'])
+        && data().keys().hasAll(['name', 'email', 'message', 'createdAt'])
+        && str(data().name, 1, 100)
+        && str(data().email, 3, 254)
+        && data().email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && str(data().message, 1, 5000)
+        && data().createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
