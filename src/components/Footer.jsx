@@ -1,6 +1,6 @@
 import { Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import logo from '../assets/logo-sm.png';
+import logo from '../assets/logo-sm.webp';
 
 const Footer = () => {
   return (

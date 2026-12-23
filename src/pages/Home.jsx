@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
-import logo from '../assets/logo.png';
-import bgImage from '../assets/ekipfoto.jpeg';
+import logo from '../assets/logo.webp';
+import bgImage from '../assets/ekipfoto.webp';
 import './Home.css';
 
 const Announcements = lazy(() => import('../components/Announcements'));

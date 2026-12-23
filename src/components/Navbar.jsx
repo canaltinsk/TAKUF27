@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTheme } from '../useTheme';
-import logo from '../assets/logo-sm.png';
+import logo from '../assets/logo-sm.webp';
 import './Navbar.css';
 
 const navLinks = [

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://canaltinsk.github.io/TAKUF27/sitemap.xml

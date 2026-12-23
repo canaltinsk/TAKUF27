@@ -1,18 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { signOut, onAuthStateChanged } from 'firebase/auth';
-import { GALLERY_MAINTENANCE_MODE, ADMIN_UIDS } from '../config';
+import { ADMIN_UIDS, clearAnnouncementsCache } from '../config';
 import { db } from '../firebase';
-import { auth, getAdminStorage } from '../firebaseAdmin';
+import { auth } from '../firebaseAdmin';
 import { useNavigate } from 'react-router-dom';
-import { Trash2, Plus, LogOut, Image as ImageIcon, MessageSquare, Megaphone, Upload, Wrench } from 'lucide-react';
-
-const ALLOWED_IMAGE_TYPES = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-};
-const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+import { Trash2, Plus, LogOut, MessageSquare, Megaphone } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('announcements');
@@ -28,15 +21,6 @@ const AdminDashboard = () => {
 
   // Messages state
   const [messages, setMessages] = useState([]);
-
-  // Gallery state
-  const [imageFile, setImageFile] = useState(null);
-  const [imageDesc, setImageDesc] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [gallery, setGallery] = useState([]);
-  const fileInputRef = useRef(null);
-  const uploadTaskRef = useRef(null);
 
   useEffect(() => {
     let unsubs = [];
@@ -71,7 +55,7 @@ const AdminDashboard = () => {
           (err) => {
             console.error(`Error subscribing to ${colName}:`, err);
             setDataError(
-              `Veri okuma yetkisi hatası (${colName}: ${err.code}). Aktif hesabınızın UID değeri: "${user.uid}" — Bu UID değerini Firestore güvenlik kurallarındaki REPLACE_WITH_ADMIN_UID yerine yazıp kuralları yayınlayın.`
+              `Veri okuma yetkisi hatası (${colName}: ${err.code}). Aktif hesabınızın UID değeri: "${user.uid}"`
             );
           }
         );
@@ -80,18 +64,11 @@ const AdminDashboard = () => {
         subscribeCollection('announcements', setAnnouncements),
         subscribeCollection('messages', setMessages),
       ];
-
-      if (!GALLERY_MAINTENANCE_MODE) {
-        unsubs.push(subscribeCollection('gallery', setGallery));
-      }
     });
 
     return () => {
       unsubscribeAuth();
       cleanupListeners();
-      if (uploadTaskRef.current) {
-        uploadTaskRef.current.cancel();
-      }
     };
   }, [navigate]);
 
@@ -117,6 +94,7 @@ const AdminDashboard = () => {
         content: cleanContent,
         createdAt: serverTimestamp(),
       });
+      clearAnnouncementsCache();
       setTitle('');
       setContent('');
     } catch (error) {
@@ -131,140 +109,12 @@ const AdminDashboard = () => {
     if (!window.confirm('Bu kaydı silmek istediğinize emin misiniz?')) return;
     try {
       await deleteDoc(doc(db, colName, id));
+      if (colName === 'announcements') {
+        clearAnnouncementsCache();
+      }
     } catch (error) {
       console.error(`Error deleting from ${colName}:`, error);
       alert('Kayıt silinirken hata oluştu.');
-    }
-  };
-
-  const handleDeleteGalleryItem = async (item) => {
-    if (GALLERY_MAINTENANCE_MODE) return;
-    if (!window.confirm('Bu fotoğrafı galeriden kalıcı olarak silmek istediğinize emin misiniz?')) return;
-    try {
-      const targetPath = item.storagePath || item.url;
-      if (targetPath) {
-        const [{ ref, deleteObject }, storage] = await Promise.all([
-          import('firebase/storage'),
-          getAdminStorage(),
-        ]);
-        try {
-          await deleteObject(ref(storage, targetPath));
-        } catch (storageErr) {
-          if (storageErr.code !== 'storage/object-not-found') {
-            throw storageErr;
-          }
-        }
-      }
-      await deleteDoc(doc(db, 'gallery', item.id));
-    } catch (error) {
-      console.error('Error deleting gallery item:', error);
-      alert('Fotoğraf silinirken bir hata oluştu.');
-    }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0] || null;
-    if (!file) {
-      setImageFile(null);
-      return;
-    }
-
-    if (!ALLOWED_IMAGE_TYPES[file.type]) {
-      alert('Yalnızca JPG, PNG veya WebP formatında görsel yükleyebilirsiniz.');
-      e.target.value = '';
-      setImageFile(null);
-      return;
-    }
-
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      alert('Dosya boyutu en fazla 10 MB olabilir.');
-      e.target.value = '';
-      setImageFile(null);
-      return;
-    }
-
-    setImageFile(file);
-  };
-
-  const handleImageUpload = async (e) => {
-    e.preventDefault();
-    if (GALLERY_MAINTENANCE_MODE || !imageFile || uploading) return;
-
-    const ext = ALLOWED_IMAGE_TYPES[imageFile.type];
-    if (!ext) {
-      alert('Geçersiz dosya formatı.');
-      return;
-    }
-
-    setUploading(true);
-    setUploadProgress(0);
-
-    try {
-      const [{ ref, uploadBytesResumable, getDownloadURL, deleteObject }, storage] = await Promise.all([
-        import('firebase/storage'),
-        getAdminStorage(),
-      ]);
-
-      const uniqueId =
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const storagePath = `gallery/${uniqueId}.${ext}`;
-      const storageRef = ref(storage, storagePath);
-      const uploadTask = uploadBytesResumable(storageRef, imageFile, {
-        contentType: imageFile.type,
-      });
-      uploadTaskRef.current = uploadTask;
-
-      uploadTask.on(
-        'state_changed',
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          setUploadProgress(progress);
-        },
-        (error) => {
-          if (error.code !== 'storage/canceled') {
-            console.error('Storage upload error:', error);
-            alert('Yükleme hatası oluştu. Firebase Storage kurallarını kontrol edin.');
-          }
-          setUploading(false);
-          setUploadProgress(0);
-          uploadTaskRef.current = null;
-        },
-        async () => {
-          try {
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            await addDoc(collection(db, 'gallery'), {
-              url: downloadURL,
-              storagePath: uploadTask.snapshot.ref.fullPath,
-              description: imageDesc.trim(),
-              createdAt: serverTimestamp(),
-            });
-            setImageFile(null);
-            setImageDesc('');
-            if (fileInputRef.current) {
-              fileInputRef.current.value = '';
-            }
-          } catch (err) {
-            console.error('Error saving gallery metadata:', err);
-            try {
-              await deleteObject(uploadTask.snapshot.ref);
-            } catch {
-              // Ignore cleanup failure
-            }
-            alert('Fotoğraf veritabanına kaydedilirken hata oluştu.');
-          } finally {
-            setUploading(false);
-            setUploadProgress(0);
-            uploadTaskRef.current = null;
-          }
-        }
-      );
-    } catch (err) {
-      console.error('Error initializing storage:', err);
-      alert('Depolama servisi başlatılamadı.');
-      setUploading(false);
-      setUploadProgress(0);
     }
   };
 
@@ -341,17 +191,6 @@ const AdminDashboard = () => {
           onClick={() => setActiveTab('messages')}
         >
           <MessageSquare size={18} /> Gelen Kutusu ({messages.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'gallery'}
-          className={`btn ${activeTab === 'gallery' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
-          onClick={() => setActiveTab('gallery')}
-        >
-          <ImageIcon size={18} />{' '}
-          {GALLERY_MAINTENANCE_MODE ? 'Galeri (Bakımda)' : `Galeri Yükleme (${gallery.length})`}
         </button>
       </div>
 
@@ -514,166 +353,6 @@ const AdminDashboard = () => {
                 ))
               )}
             </div>
-          </div>
-        )}
-
-        {activeTab === 'gallery' && (
-          <div>
-            {GALLERY_MAINTENANCE_MODE ? (
-              <div
-                role="status"
-                style={{
-                  textAlign: 'center',
-                  padding: 'clamp(1.5rem, 4vw, 3rem)',
-                  backgroundColor: 'var(--bg-color)',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--ted-navy-light)',
-                }}
-              >
-                <div
-                  style={{
-                    width: '60px',
-                    height: '60px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--ted-red-light)',
-                    color: 'var(--ted-red)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 1.25rem auto',
-                  }}
-                >
-                  <Wrench size={28} />
-                </div>
-                <h2 style={{ color: 'var(--ted-navy)', marginBottom: '0.75rem', fontSize: '1.4rem' }}>
-                  Galeri Modülü Bakım Modunda (Askıda)
-                </h2>
-                <p style={{ color: 'var(--text-muted)', maxWidth: '520px', margin: '0 auto', lineHeight: '1.7' }}>
-                  Firebase depolama sınırları nedeniyle fotoğraf yükleme, okuma ve Storage bağlantıları geçici olarak
-                  durdurulmuştur. Yeniden aktif etmek için <code>src/config.js</code> dosyasındaki{' '}
-                  <code>GALLERY_MAINTENANCE_MODE</code> değerini <code>false</code> yapmanız yeterlidir.
-                </p>
-              </div>
-            ) : (
-              <>
-                <h2
-                  style={{
-                    color: 'var(--ted-navy)',
-                    marginBottom: '1.5rem',
-                    fontSize: '1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                  }}
-                >
-                  <Upload size={24} color="var(--ted-red)" /> Fotoğraf Yükle
-                </h2>
-                <form
-                  onSubmit={handleImageUpload}
-                  style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '3rem' }}
-                >
-                  <div>
-                    <label
-                      htmlFor="gallery-file"
-                      style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, color: 'var(--ted-navy)' }}
-                    >
-                      Görsel Seçin (JPG, PNG veya WebP — Maks. 10 MB)
-                    </label>
-                    <input
-                      ref={fileInputRef}
-                      id="gallery-file"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleFileChange}
-                      required
-                      style={{ width: '100%', padding: '0.9rem', border: '1px dashed var(--border-color)' }}
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="gallery-description"
-                      style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, color: 'var(--ted-navy)' }}
-                    >
-                      Fotoğraf Açıklaması (İsteğe Bağlı)
-                    </label>
-                    <input
-                      id="gallery-description"
-                      type="text"
-                      value={imageDesc}
-                      onChange={(e) => setImageDesc(e.target.value)}
-                      maxLength={500}
-                      placeholder="Örn: TAKUF'26 Açılış Seremonisi"
-                      style={{ width: '100%', padding: '0.75rem' }}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={uploading || !imageFile}
-                    style={{ alignSelf: 'flex-start' }}
-                  >
-                    {uploading ? `Yükleniyor... %${Math.round(uploadProgress)}` : 'Galeriye Ekle'}
-                  </button>
-                </form>
-
-                <h2 style={{ color: 'var(--ted-navy)', marginBottom: '1.5rem', fontSize: '1.5rem' }}>
-                  Galerideki Fotoğraflar
-                </h2>
-                {gallery.length === 0 ? (
-                  <p style={{ color: 'var(--text-muted)' }}>Galeride henüz fotoğraf yok.</p>
-                ) : (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))',
-                      gap: '1rem',
-                    }}
-                  >
-                    {gallery.map((g) => (
-                      <div
-                        key={g.id}
-                        style={{
-                          position: 'relative',
-                          height: '160px',
-                          borderRadius: 'var(--radius-sm)',
-                          overflow: 'hidden',
-                          border: '1px solid var(--ted-navy-light)',
-                        }}
-                      >
-                        <img
-                          src={g.url}
-                          alt={g.description || 'Galeri fotoğrafı'}
-                          loading="lazy"
-                          decoding="async"
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteGalleryItem(g)}
-                          aria-label={g.description ? `"${g.description}" fotoğrafını sil` : 'Fotoğrafı sil'}
-                          style={{
-                            position: 'absolute',
-                            top: '0.5rem',
-                            right: '0.5rem',
-                            backgroundColor: 'var(--surface)',
-                            minWidth: '40px',
-                            minHeight: '40px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '50%',
-                            color: 'var(--ted-red)',
-                            boxShadow: 'var(--shadow-sm)',
-                          }}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
           </div>
         )}
       </div>
